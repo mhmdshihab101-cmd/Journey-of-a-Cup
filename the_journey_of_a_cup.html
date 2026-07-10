@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BBA Pass Cafe Shop - Supply Chain Interactive Presentation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        espresso: '#1a120b',
+                        caramel: '#e19845',
+                        cream: '#f7f1e5',
+                        darkBg: '#110b08',
+                        cardBg: '#231810',
+                        mutedBrown: '#a4907c',
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Modern Scrollbars & Custom Selection color */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e19845;
+            border-radius: 10px;
+        }
+        ::selection {
+            background-color: #e19845;
+            color: #110b08;
+        }
+
+        /* Slide scale behavior to lock 16:9 PPT aspect ratio on large monitors */
+        .presentation-frame {
+            aspect-ratio: 16/9;
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        /* SVG Glow effects for a sleek futuristic/modern diagram look */
+        .glow-active {
+            filter: drop-shadow(0 0 12px rgba(225, 152, 69, 0.7));
+        }
+
+        /* Custom dynamic height transition for the SCM SVG active line */
+        #connector-progress {
+            transition: stroke-dashoffset 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Animated grid background overlay */
+        .grid-overlay {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(225, 152, 69, 0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(225, 152, 69, 0.03) 1px, transparent 1px);
+        }
+    </style>
+</head>
+<body class="bg-darkBg text-cream font-sans min-h-screen flex items-center justify-center p-4 overflow-x-hidden">
+
+    <div class="presentation-frame bg-espresso border border-caramel/20 rounded-3xl relative overflow-hidden flex flex-col justify-between p-8 md:p-12 shadow-2xl select-none" id="ppt-slide">
+        
+        <!-- Active Slide Background Grid and Click-to-Advance Target -->
+        <div class="absolute inset-0 grid-overlay pointer-events-none z-0"></div>
+        <div class="absolute inset-0 z-10 cursor-pointer" id="click-trigger" onclick="handleSlideClick(event)"></div>
+
+        <header class="relative z-20 flex justify-between items-center border-b border-caramel/10 pb-6 pointer-events-none">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-caramel/10 border border-caramel/30 flex items-center justify-center text-caramel">
+                    <i class="fa-solid fa-mug-hot text-xl animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-sm font-semibold tracking-widest text-caramel uppercase">Supply Chain Operations</h1>
+                    <p class="font-serif text-2xl font-bold text-cream">BBA Pass Cafe Shop</p>
+                </div>
+            </div>
+            <div class="text-right">
+                <span class="text-xs font-semibold tracking-widest text-mutedBrown uppercase">SCM 421
+                </span>
+                <div class="flex items-center gap-2 mt-1 justify-end">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                    <span class="text-xs text-mutedBrown font-mono" id="system-status">Live Presentation</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-8 my-auto relative z-20 items-center">
+            
+            <!-- LEFT SIDE: Dynamic Spotlight Panel -->
+            <div class="lg:col-span-6 flex flex-col justify-center pointer-events-none">
+                <div id="spotlight-card" class="bg-cardBg/90 backdrop-blur-md border border-caramel/15 p-6 md:p-8 rounded-2xl shadow-xl transition-all duration-500 transform translate-y-0 opacity-100 relative overflow-hidden group">
+                    
+                    <!-- Decorative SCM Geometric background design in card -->
+                    <div class="absolute -top-16 -right-16 w-36 h-36 rounded-full bg-caramel/5 border border-caramel/10 pointer-events-none"></div>
+
+                    <!-- Step Image Container with Glassmorphism Border -->
+                    <div class="w-full h-56 rounded-xl overflow-hidden mb-6 relative border border-caramel/10 bg-black/40">
+                        <img id="step-image" src="" alt="SCM Process Step" class="w-full h-full object-cover transition-all duration-700 scale-100 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+                        
+                        <!-- Floating Category Label badge on image -->
+                        <div class="absolute bottom-4 left-4 flex items-center gap-2 bg-espresso/90 border border-caramel/30 px-3 py-1.5 rounded-lg">
+                            <span class="w-2 h-2 rounded-full bg-caramel" id="status-dot"></span>
+                            <span class="text-xs font-bold text-caramel uppercase tracking-wider" id="procurement-badge">Procurement</span>
+                        </div>
+                    </div>
+
+                    <!-- Tagline, Title, and Concise Description -->
+                    <div class="space-y-3">
+                        <div class="inline-block px-3 py-1 rounded-md bg-caramel/10 border border-caramel/25 text-xs font-bold tracking-widest text-caramel uppercase" id="step-tag">
+                            Step 1 • Sourcing
+                        </div>
+                        <h2 class="text-3xl font-serif font-bold text-cream tracking-tight leading-none" id="step-title">
+                            Raw Materials
+                        </h2>
+                        <p class="text-mutedBrown text-sm leading-relaxed" id="step-desc">
+                            Analyzing coffee cherry procurement pathways and the fundamental foundation of supply logistics.
+                        </p>
+                    </div>
+
+                    <!-- Interactive Micro-Tip -->
+                    <div class="mt-6 pt-4 border-t border-caramel/10 flex items-center justify-between text-xs text-mutedBrown font-mono">
+                        <span>Interactive SCM Map</span>
+                        <span id="click-tip" class="animate-bounce text-caramel">Click screen to advance →</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT SIDE: The Advanced SCM Progress Map Diagram -->
+            <div class="lg:col-span-6 flex items-center justify-center relative min-h-[380px] md:min-h-[420px]">
+                
+                <div class="absolute left-[38px] md:left-[46px] top-0 bottom-0 w-[4px]">
+                    <svg class="h-full w-[4px]" preserveAspectRatio="none" viewBox="0 0 4 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Background Line (Inactive Track) -->
+                        <line x1="2" y1="0" x2="2" y2="400" stroke="#2a1e15" stroke-width="4" stroke-linecap="round"/>
+                        <!-- Foreground Active Line (Caramel Gold Segment Filled dynamically) -->
+                        <line id="connector-progress" x1="2" y1="0" x2="2" y2="400" stroke="#e19845" stroke-width="4" stroke-linecap="round" stroke-dasharray="400" stroke-dashoffset="400" class="glow-active"/>
+                    </svg>
+                </div>
+
+                <!-- Vertical Chain container holding the 5 Node rows -->
+                <div class="w-full flex flex-col justify-between h-[360px] md:h-[400px] relative z-20">
+                    
+                    <!-- Node 1: Raw Materials -->
+                    <div class="flex items-center gap-6 cursor-pointer z-30 transition-all duration-300 transform" id="node-0" onclick="jumpToStep(0, event)">
+                        <div class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-cardBg border-2 border-caramel/30 flex items-center justify-center text-mutedBrown text-base md:text-lg shadow-lg transition-all duration-300 node-circle">
+                            <i class="fa-solid fa-seedling"></i>
+                        </div>
+                        <div class="flex flex-col text-left">
+                            <span class="text-xs font-mono text-mutedBrown/60 uppercase">Phase 01</span>
+                            <h3 class="font-serif text-lg font-semibold text-mutedBrown tracking-wide transition-all duration-300 node-label">Raw Materials</h3>
+                        </div>
+                    </div>
+
+                    <!-- Node 2: Production -->
+                    <div class="flex items-center gap-6 cursor-pointer z-30 transition-all duration-300 transform" id="node-1" onclick="jumpToStep(1, event)">
+                        <div class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-cardBg border-2 border-caramel/15 flex items-center justify-center text-mutedBrown text-base md:text-lg shadow-lg transition-all duration-300 node-circle">
+                            <i class="fa-solid fa-fire"></i>
+                        </div>
+                        <div class="flex flex-col text-left">
+                            <span class="text-xs font-mono text-mutedBrown/60 uppercase">Phase 02</span>
+                            <h3 class="font-serif text-lg font-semibold text-mutedBrown tracking-wide transition-all duration-300 node-label">Production & Roasting</h3>
+                        </div>
+                    </div>
+
+                    <!-- Node 3: Logistics -->
+                    <div class="flex items-center gap-6 cursor-pointer z-30 transition-all duration-300 transform" id="node-2" onclick="jumpToStep(2, event)">
+                        <div class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-cardBg border-2 border-caramel/15 flex items-center justify-center text-mutedBrown text-base md:text-lg shadow-lg transition-all duration-300 node-circle">
+                            <i class="fa-solid fa-truck-ramp-box"></i>
+                        </div>
+                        <div class="flex flex-col text-left">
+                            <span class="text-xs font-mono text-mutedBrown/60 uppercase">Phase 03</span>
+                            <h3 class="font-serif text-lg font-semibold text-mutedBrown tracking-wide transition-all duration-300 node-label">Distribution Logistics</h3>
+                        </div>
+                    </div>
+
+                    <!-- Node 4: Retail Experience -->
+                    <div class="flex items-center gap-6 cursor-pointer z-30 transition-all duration-300 transform" id="node-3" onclick="jumpToStep(3, event)">
+                        <div class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-cardBg border-2 border-caramel/15 flex items-center justify-center text-mutedBrown text-base md:text-lg shadow-lg transition-all duration-300 node-circle">
+                            <i class="fa-solid fa-shop"></i>
+                        </div>
+                        <div class="flex flex-col text-left">
+                            <span class="text-xs font-mono text-mutedBrown/60 uppercase">Phase 04</span>
+                            <h3 class="font-serif text-lg font-semibold text-mutedBrown tracking-wide transition-all duration-300 node-label">Retail & Brewing</h3>
+                        </div>
+                    </div>
+
+                    <!-- Node 5: Customer Savoring -->
+                    <div class="flex items-center gap-6 cursor-pointer z-30 transition-all duration-300 transform" id="node-4" onclick="jumpToStep(4, event)">
+                        <div class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-cardBg border-2 border-caramel/15 flex items-center justify-center text-mutedBrown text-base md:text-lg shadow-lg transition-all duration-300 node-circle">
+                            <i class="fa-solid fa-mug-saucer"></i>
+                        </div>
+                        <div class="flex flex-col text-left">
+                            <span class="text-xs font-mono text-mutedBrown/60 uppercase">Phase 05</span>
+                            <h3 class="font-serif text-lg font-semibold text-mutedBrown tracking-wide transition-all duration-300 node-label">The Happy Customer</h3>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+
+        <footer class="relative z-30 flex flex-col sm:flex-row justify-between items-center gap-4 border-t border-caramel/10 pt-6 pointer-events-none">
+            
+            <!-- Navigation Dot Indicators -->
+            <div class="flex items-center gap-2 pointer-events-auto" id="dot-navigator">
+                <button onclick="jumpToStep(0, event)" class="w-2.5 h-2.5 rounded-full bg-caramel transition-all duration-300" id="dot-0"></button>
+                <button onclick="jumpToStep(1, event)" class="w-2.5 h-2.5 rounded-full bg-mutedBrown/30 transition-all duration-300" id="dot-1"></button>
+                <button onclick="jumpToStep(2, event)" class="w-2.5 h-2.5 rounded-full bg-mutedBrown/30 transition-all duration-300" id="dot-2"></button>
+                <button onclick="jumpToStep(3, event)" class="w-2.5 h-2.5 rounded-full bg-mutedBrown/30 transition-all duration-300" id="dot-3"></button>
+                <button onclick="jumpToStep(4, event)" class="w-2.5 h-2.5 rounded-full bg-mutedBrown/30 transition-all duration-300" id="dot-4"></button>
+            </div>
+
+            <!-- Central Slide Status Meter -->
+            <div class="flex items-center gap-4 text-xs font-mono text-mutedBrown">
+                <span>SCM Slide Progress:</span>
+                <div class="w-32 h-1.5 rounded-full bg-cardBg overflow-hidden border border-caramel/10">
+                    <div id="slide-progress-bar" class="h-full bg-caramel transition-all duration-500 rounded-full" style="width: 20%;"></div>
+                </div>
+                <span id="slide-fraction">1 / 5</span>
+            </div>
+
+            <!-- Manual Control Button Block -->
+            <div class="flex items-center gap-3 pointer-events-auto">
+                <button onclick="handlePrev(event)" class="px-4 py-2 text-xs font-semibold rounded-lg bg-cardBg border border-caramel/15 text-mutedBrown hover:text-caramel hover:border-caramel/45 active:scale-95 transition-all duration-200">
+                    <i class="fa-solid fa-chevron-left mr-1"></i> Back
+                </button>
+                <button onclick="handleNext(event)" class="px-5 py-2 text-xs font-bold rounded-lg bg-caramel text-espresso hover:bg-caramel/90 active:scale-95 shadow-lg shadow-caramel/15 transition-all duration-200" id="btn-next">
+                    Next <i class="fa-solid fa-chevron-right ml-1"></i>
+                </button>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        // Data containing pristine asset fallback links, titles and description details for BBA SCM
+        const scmSteps = [
+            {
+                tag: "Step 1 • Sourcing",
+                title: "Raw Materials",
+                desc: "The supply chain starts by hand-harvesting perfectly matured, sugar-rich coffee cherries at high-altitude smallholder farms.",
+                procurement: "GOODS",
+                image: "http://googleusercontent.com/image_collection/image_retrieval/1933987535172563919_0",
+                badgeBg: "bg-amber-500/10 text-amber-400 border-amber-500/30"
+            },
+            {
+                tag: "Step 2 • Processing",
+                title: "Production & Roasting",
+                desc: "Washed green coffee beans undergo precision-monitored artisan roasting to caramelize structural sugars and release deep aroma oils.",
+                procurement: "WORKS",
+                image: "http://googleusercontent.com/image_collection/image_retrieval/1438098206407120735_0",
+                badgeBg: "bg-blue-500/10 text-blue-400 border-blue-500/30"
+            },
+            {
+                tag: "Step 3 • Transit",
+                title: "Distribution Logistics",
+                desc: "Expertly packaged green and roasted shipments move through temperature-controlled custom-bonded freight lanes to minimize oxygen degradation.",
+                procurement: "SERVICES",
+                image: "http://googleusercontent.com/image_collection/image_retrieval/16686239427540352380_0",
+                badgeBg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+            },
+            {
+                tag: "Step 4 • Brewing",
+                title: "Retail & Brewing",
+                desc: "Skilled baristas at BBA Pass Cafe Shop process and extract fresh grinds on commercial espresso machinery to pour the ultimate extraction.",
+                procurement: "GOODS & SERVICES",
+                image: "http://googleusercontent.com/image_collection/image_retrieval/16150506333447990237_0",
+                badgeBg: "bg-indigo-500/10 text-indigo-400 border-indigo-500/30"
+            },
+            {
+                tag: "Step 5 • Savoring",
+                title: "The Happy Customer",
+                desc: "The global network converges as a customer enjoys the premium craft brew, receiving peerless culinary and operation quality.",
+                procurement: "EXPERIENCE",
+                image: "http://googleusercontent.com/image_collection/image_retrieval/12114738215118397119_0",
+                badgeBg: "bg-rose-500/10 text-rose-400 border-rose-500/30"
+            }
+        ];
+
+        let activeStepIndex = 0;
+
+        function updatePresentation() {
+            const data = scmSteps[activeStepIndex];
+            const card = document.getElementById("spotlight-card");
+            
+            // Fade and Slide Down for PowerPoint Transition exit
+            card.style.opacity = "0";
+            card.style.transform = "translateY(15px) scale(0.98)";
+
+            setTimeout(() => {
+                // Swap text and content
+                document.getElementById("step-image").src = data.image;
+                document.getElementById("step-tag").innerText = data.tag;
+                document.getElementById("step-title").innerText = data.title;
+                document.getElementById("step-desc").innerText = data.desc;
+                
+                // Configure Procurement Badge
+                const procBadge = document.getElementById("procurement-badge");
+                procBadge.innerText = data.procurement;
+                
+                // Slide up and reveal for PPT Morph Entrance feel
+                card.style.opacity = "1";
+                card.style.transform = "translateY(0px) scale(1)";
+            }, 250);
+
+            // Update bottom pagination metadata
+            document.getElementById("slide-fraction").innerText = `${activeStepIndex + 1} / 5`;
+            document.getElementById("slide-progress-bar").style.width = `${((activeStepIndex + 1) / 5) * 100}%`;
+
+            // Adjust Next Button text based on ending sequence state
+            const nextBtn = document.getElementById("btn-next");
+            if (activeStepIndex === 4) {
+                nextBtn.innerHTML = `Restart <i class="fa-solid fa-rotate-left ml-1"></i>`;
+                document.getElementById("click-tip").innerText = "Finished! Click to restart sequence";
+            } else {
+                nextBtn.innerHTML = `Next <i class="fa-solid fa-chevron-right ml-1"></i>`;
+                document.getElementById("click-tip").innerText = "Click screen to advance →";
+            }
+
+            // Adjust the active stroke segment (from 0% to 100% of the SVG track height)
+            const connector = document.getElementById("connector-progress");
+            // Maps steps to path segments (0: 400, 1: 300, 2: 200, 3: 100, 4: 0)
+            const offsetValue = 400 - (activeStepIndex * 100);
+            connector.setAttribute("stroke-dashoffset", offsetValue);
+
+            for (let i = 0; i < 5; i++) {
+                const node = document.getElementById(`node-${i}`);
+                const dot = document.getElementById(`dot-${i}`);
+                const circle = node.querySelector(".node-circle");
+                const label = node.querySelector(".node-label");
+
+                if (i === activeStepIndex) {
+                    // Active Focus Node State
+                    node.style.opacity = "1";
+                    node.style.transform = "translateX(10px) scale(1.05)";
+                    circle.className = "w-12 h-12 md:w-14 md:h-14 rounded-full bg-caramel border-2 border-caramel flex items-center justify-center text-espresso text-base md:text-lg shadow-xl shadow-caramel/25 transition-all duration-300 node-circle glow-active";
+                    label.className = "font-serif text-lg font-bold text-caramel tracking-wide transition-all duration-300 node-label";
+                    
+                    // Dot
+                    dot.className = "w-3 h-3 rounded-full bg-caramel transition-all duration-300";
+                } else if (i < activeStepIndex) {
+                    // Revealed Previous Node State
+                    node.style.opacity = "0.8";
+                    node.style.transform = "translateX(0px) scale(1)";
+                    circle.className = "w-12 h-12 md:w-14 md:h-14 rounded-full bg-cardBg border-2 border-caramel flex items-center justify-center text-caramel text-base md:text-lg shadow-lg transition-all duration-300 node-circle";
+                    label.className = "font-serif text-lg font-semibold text-cream tracking-wide transition-all duration-300 node-label";
+                    
+                    // Dot
+                    dot.className = "w-2.5 h-2.5 rounded-full bg-caramel/60 transition-all duration-300";
+                } else {
+                    // Unrevealed Concealed Node State (0.15 opacity)
+                    node.style.opacity = "0.15";
+                    node.style.transform = "translateX(-10px) scale(0.95)";
+                    circle.className = "w-12 h-12 md:w-14 md:h-14 rounded-full bg-cardBg border-2 border-caramel/15 flex items-center justify-center text-mutedBrown text-base md:text-lg shadow-lg transition-all duration-300 node-circle";
+                    label.className = "font-serif text-lg font-semibold text-mutedBrown tracking-wide transition-all duration-300 node-label";
+                    
+                    // Dot
+                    dot.className = "w-2.5 h-2.5 rounded-full bg-mutedBrown/30 transition-all duration-300";
+                }
+            }
+        }
+
+        function handleNext(e) {
+            if (e) e.stopPropagation();
+            if (activeStepIndex < 4) {
+                activeStepIndex++;
+            } else {
+                activeStepIndex = 0;
+            }
+            updatePresentation();
+        }
+
+        function handlePrev(e) {
+            if (e) e.stopPropagation();
+            if (activeStepIndex > 0) {
+                activeStepIndex--;
+            } else {
+                activeStepIndex = 4;
+            }
+            updatePresentation();
+        }
+
+        function handleSlideClick(e) {
+            // Advancing presentation when clicking slide workspace background
+            handleNext(e);
+        }
+
+        function jumpToStep(index, e) {
+            if (e) e.stopPropagation();
+            activeStepIndex = index;
+            updatePresentation();
+        }
+
+        // Keyboard Controls mapping for PowerPoint like experience
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Space' || e.key === 'Enter') {
+                handleNext();
+            } else if (e.key === 'ArrowLeft' || e.key === 'Backspace') {
+                handlePrev();
+            }
+        });
+
+        // Initialize state configuration on body load
+        window.onload = () => {
+            updatePresentation();
+        }
+    </script>
+</body>
+</html>
