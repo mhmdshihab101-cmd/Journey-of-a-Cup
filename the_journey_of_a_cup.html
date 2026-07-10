@@ -45,17 +45,11 @@
             color: #110b08;
         }
 
-        /* Slide scale behavior to lock 16:9 aspect ratio on large monitors, with mobile adaptivity */
+        /* Slide scale behavior to lock 16:9 PPT aspect ratio on large monitors */
         .presentation-frame {
             aspect-ratio: 16/9;
             max-width: 1400px;
             width: 100%;
-        }
-        @media (max-width: 1024px) {
-            .presentation-frame {
-                aspect-ratio: auto;
-                min-height: 100vh;
-            }
         }
 
         /* SVG Glow effects for a sleek futuristic/modern diagram look */
@@ -78,7 +72,7 @@
 </head>
 <body class="bg-darkBg text-cream font-sans min-h-screen flex items-center justify-center p-4 overflow-x-hidden">
 
-    <div class="presentation-frame bg-espresso border border-caramel/20 rounded-3xl relative overflow-hidden flex flex-col justify-between p-6 md:p-12 shadow-2xl select-none" id="ppt-slide">
+    <div class="presentation-frame bg-espresso border border-caramel/20 rounded-3xl relative overflow-hidden flex flex-col justify-between p-8 md:p-12 shadow-2xl select-none" id="ppt-slide">
         
         <!-- Active Slide Background Grid and Click-to-Advance Target -->
         <div class="absolute inset-0 grid-overlay pointer-events-none z-0"></div>
@@ -95,7 +89,8 @@
                 </div>
             </div>
             <div class="text-right">
-                <span class="text-xs font-semibold tracking-widest text-mutedBrown uppercase">SCM 421</span>
+                <span class="text-xs font-semibold tracking-widest text-mutedBrown uppercase">SCM 421
+                </span>
                 <div class="flex items-center gap-2 mt-1 justify-end">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
                     <span class="text-xs text-mutedBrown font-mono" id="system-status">Live Presentation</span>
@@ -103,7 +98,7 @@
             </div>
         </header>
 
-        <main class="grid grid-cols-1 lg:grid-cols-12 gap-8 my-auto relative z-20 items-center py-6">
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-8 my-auto relative z-20 items-center">
             
             <!-- LEFT SIDE: Dynamic Spotlight Panel -->
             <div class="lg:col-span-6 flex flex-col justify-center pointer-events-none">
@@ -114,13 +109,13 @@
 
                     <!-- Step Image Container with Glassmorphism Border -->
                     <div class="w-full h-56 rounded-xl overflow-hidden mb-6 relative border border-caramel/10 bg-black/40">
-                        <img id="step-image" src="" alt="SCM Process Step" class="w-full h-full object-cover transition-all duration-700 scale-100 group-hover:scale-105" onerror="handleImageError(this)">
+                        <img id="step-image" src="" alt="SCM Process Step" class="w-full h-full object-cover transition-all duration-700 scale-100 group-hover:scale-105">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
                         
                         <!-- Floating Category Label badge on image -->
-                        <div class="absolute bottom-4 left-4 flex items-center gap-2 bg-espresso/90 border border-caramel/30 px-3 py-1.5 rounded-lg transition-all duration-300" id="badge-container">
+                        <div class="absolute bottom-4 left-4 flex items-center gap-2 bg-espresso/90 border border-caramel/30 px-3 py-1.5 rounded-lg">
                             <span class="w-2 h-2 rounded-full bg-caramel" id="status-dot"></span>
-                            <span class="text-xs font-bold uppercase tracking-wider" id="procurement-badge">Procurement</span>
+                            <span class="text-xs font-bold text-caramel uppercase tracking-wider" id="procurement-badge">Procurement</span>
                         </div>
                     </div>
 
@@ -253,6 +248,7 @@
     </div>
 
     <script>
+        // Data containing pristine asset fallback links, titles and description details for BBA SCM
         const scmSteps = [
             {
                 tag: "Step 1 • Sourcing",
@@ -313,17 +309,9 @@
                 document.getElementById("step-title").innerText = data.title;
                 document.getElementById("step-desc").innerText = data.desc;
                 
-                // Configure Procurement Badge content and apply dynamic colors
+                // Configure Procurement Badge
                 const procBadge = document.getElementById("procurement-badge");
-                const badgeContainer = document.getElementById("badge-container");
-                const statusDot = document.getElementById("status-dot");
-                
                 procBadge.innerText = data.procurement;
-                
-                // Reset classes & apply theme specific to this stage
-                badgeContainer.className = "absolute bottom-4 left-4 flex items-center gap-2 bg-espresso/90 border px-3 py-1.5 rounded-lg transition-all duration-300 " + data.badgeBg.split(' ')[2];
-                procBadge.className = "text-xs font-bold uppercase tracking-wider " + data.badgeBg.split(' ')[1];
-                statusDot.className = "w-2 h-2 rounded-full " + data.badgeBg.split(' ')[1].replace('text-', 'bg-');
                 
                 // Slide up and reveal for PPT Morph Entrance feel
                 card.style.opacity = "1";
@@ -387,16 +375,6 @@
             }
         }
 
-        // Handle image loading failures gracefully with premium gradient layouts
-        function handleImageError(img) {
-            img.style.display = 'none';
-            const parent = img.parentElement;
-            parent.className += " bg-gradient-to-tr from-espresso via-cardBg to-caramel/20 flex items-center justify-center";
-            const icon = document.createElement("i");
-            icon.className = "fa-solid fa-mug-hot text-5xl text-caramel/40 absolute";
-            parent.appendChild(icon);
-        }
-
         function handleNext(e) {
             if (e) e.stopPropagation();
             if (activeStepIndex < 4) {
@@ -430,9 +408,7 @@
 
         // Keyboard Controls mapping for PowerPoint like experience
         document.addEventListener('keydown', (e) => {
-            // Corrected "Space" listener to check for standard " " char key
-            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
-                e.preventDefault(); // Prevent scrolling on spacebar press
+            if (e.key === 'ArrowRight' || e.key === 'Space' || e.key === 'Enter') {
                 handleNext();
             } else if (e.key === 'ArrowLeft' || e.key === 'Backspace') {
                 handlePrev();
